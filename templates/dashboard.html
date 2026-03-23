@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Family Expense Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<h1>Family Expense - {{ user }}</h1>
+
+<div class="top-panels">
+    <div class="panel">Total: ₹{{ total }}</div>
+    <div class="panel">Categories: {% for k,v in cat_totals.items() %} {{k}}:₹{{v}} | {% endfor %}</div>
+    <div class="panel">Day-wise: {% for k,v in day_totals.items() %} {{k}}:₹{{v}} | {% endfor %}</div>
+</div>
+
+<form method="POST" class="add-expense">
+    <input type="number" step="0.01" name="amount" placeholder="Amount" required>
+    <select name="category">
+        <option>Food</option>
+        <option>Dress Purchase</option>
+        <option>Medical</option>
+        <option>Hospital</option>
+        <option>Meat</option>
+        <option>Grocery</option>
+        <option>Vegetables</option>
+        <option>Bike Service</option>
+        <option>Other</option>
+    </select>
+    <input type="text" name="other" placeholder="Other">
+    <button type="submit">➕ Add Expense</button>
+</form>
+
+<form method="GET">
+    <label>Filter Month:</label>
+    <select name="month" onchange="this.form.submit()">
+        {% for m in months %}
+            <option value="{{m}}" {% if selected_month==m %}selected{% endif %}>{{m}}</option>
+        {% endfor %}
+    </select>
+</form>
+
+<table>
+<tr><th>Date</th><th>Category</th><th>Amount</th><th>Delete</th></tr>
+{% for e in expenses %}
+<tr>
+    <td>{{ e.date }}</td>
+    <td>{{ e.category }}</td>
+    <td>₹{{ e.amount }}</td>
+    <td><a href="{{ url_for('delete', index=loop.index0) }}">🗑️</a></td>
+</tr>
+{% endfor %}
+</table>
+
+<a href="{{ url_for('download') }}">💾 Download Report</a>
+</body>
+</html>
